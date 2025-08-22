@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Post {
+  id          Int         @id @default(autoincrement())
+  titulo      String
+  conteudo    String
+  resumo      String?
+  slug        String      @unique
+  publicado   Boolean     @default(false)
+  criadoEm    DateTime    @default(now())
+  atualizadoEm DateTime   @updatedAt
+  
+  // Relacionamentos
+  autorId     Int
+  autor       Autor       @relation(fields: [autorId], references: [id], onDelete: Cascade)
+  
+  categoriaId Int
+  categoria   Categoria   @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
+  
+  tags        PostTag[]
+  
+  @@map("posts")
+}
+
+model Categoria {
+  id          Int      @id @default(autoincrement())
+  nome        String   @unique
+  descricao   String?
+  slug        String   @unique
+  criadoEm    DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+  
+  // Relacionamentos
+  posts       Post[]
+  
+  @@map("categorias")
+}
+
+model Tag {
+  id          Int       @id @default(autoincrement())
+  nome        String    @unique
+  slug        String    @unique
+  cor         String?   @default("#007bff")
+  criadoEm    DateTime  @default(now())
+  atualizadoEm DateTime @updatedAt
+  
+  // Relacionamentos
+  posts       PostTag[]
+  
+  @@map("tags")
+}
+
+model PostTag {
+  postId      Int
+  tagId       Int
+  
+  post        Post      @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag         Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  
+  @@id([postId, tagId])
+  @@map("post_tags")
+}
+
+model Autor {
+  id          Int      @id @default(autoincrement())
+  nome        String
+  email       String   @unique
+  senha       String
+  bio         String?
+  avatar      String?
+  ativo       Boolean  @default(true)
+  criadoEm    DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+  
+  // Relacionamentos
+  posts       Post[]
+  
+  @@map("autores")
+}

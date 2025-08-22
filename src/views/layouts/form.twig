@@ -1,0 +1,309 @@
+{% extends "layouts/base.twig" %}
+
+{% block titulo %}{{ titulo }} - Blog MVC{% endblock %}
+
+{% block breadcrumb %}
+<div class="bg-light py-2">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Início</a></li>
+                <li class="breadcrumb-item"><a href="/posts">Posts</a></li>
+                <li class="breadcrumb-item active">
+                    {% if editando %}Editar{% else %}Criar{% endif %}
+                </li>
+            </ol>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-{% if editando %}pencil{% else %}plus{% endif %}-square"></i>
+                    {{ titulo }}
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if erros %}
+                <div class="alert alert-danger">
+                    <h6><i class="bi bi-exclamation-triangle"></i> Corrija os seguintes erros:</h6>
+                    <ul class="mb-0">
+                        {% for erro in erros %}
+                        <li>{{ erro }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="POST">
+                    <div class="row">
+                        
+                        <div class="col-12 mb-3">
+                            <label for="titulo" class="form-label">
+                                Título <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="titulo" 
+                                   name="titulo" 
+                                   value="{{ post.titulo | default('') }}" 
+                                   required 
+                                   maxlength="255"
+                                   placeholder="Digite o título do post">
+                        </div>
+                        
+                        
+                        <div class="col-12 mb-3">
+                            <label for="resumo" class="form-label">Resumo</label>
+                            <textarea class="form-control" 
+                                      id="resumo" 
+                                      name="resumo" 
+                                      rows="3" 
+                                      maxlength="500"
+                                      placeholder="Breve descrição do post (opcional)">{{ post.resumo | default('') }}</textarea>
+                            <div class="form-text">Máximo 500 caracteres. Este texto aparecerá nas listagens.</div>
+                        </div>
+                        
+                        
+                        <div class="col-12 mb-3">
+                            <label for="conteudo" class="form-label">
+                                Conteúdo <span class="text-danger">*</span>
+                            </label>
+                            <textarea class="form-control" 
+                                      id="conteudo" 
+                                      name="conteudo" 
+                                      rows="12" 
+                                      required 
+                                      placeholder="Escreva o conteúdo do post aqui...">{{ post.conteudo | default('') }}</textarea>
+                            <div class="form-text">Use quebras de linha para separar parágrafos.</div>
+                        </div>
+                        
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="autorId" class="form-label">
+                                Autor <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="autorId" name="autorId" required>
+                                <option value="">Selecione o autor</option>
+                                {% for autor in autores %}
+                                <option value="{{ autor.id }}" 
+                                    {% if post.autorId == autor.id %}selected{% endif %}>
+                                    {{ autor.nome }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="categoriaId" class="form-label">
+                                Categoria <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="categoriaId" name="categoriaId" required>
+                                <option value="">Selecione a categoria</option>
+                                {% for categoria in categorias %}
+                                <option value="{{ categoria.id }}" 
+                                    {% if post.categoriaId == categoria.id %}selected{% endif %}>
+                                    {{ categoria.nome }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Tags</label>
+                            <div class="row">
+                                {% for tag in tags %}
+                                <div class="col-md-4 mb-2">
+                                    <div class="form-check">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               value="{{ tag.id }}" 
+                                               id="tag{{ tag.id }}" 
+                                               name="tagIds[]"
+                                               {% if post.tagIds and tag.id in post.tagIds %}checked{% endif %}>
+                                        <label class="form-check-label" for="tag{{ tag.id }}">
+                                            <span class="tag me-1" style="background-color: {{ tag.cor }}">
+                                                {{ tag.nome }}
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if not tags or tags | length == 0 %}
+                            <div class="text-muted">
+                                Nenhuma tag disponível. 
+                                <a href="/tags/nova" target="_blank">Criar nova tag</a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        
+                        <div class="col-12 mb-4">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" 
+                                       type="checkbox" 
+                                       id="publicado" 
+                                       name="publicado" 
+                                       {% if post.publicado %}checked{% endif %}>
+                                <label class="form-check-label" for="publicado">
+                                    <strong>Publicar post</strong>
+                                </label>
+                                <div class="form-text">
+                                    Posts não publicados ficam visíveis apenas no painel administrativo.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <a href="{% if editando and post.slug %}/posts/{{ post.slug }}{% else %}/posts{% endif %}" 
+                                       class="btn btn-secondary">
+                                        <i class="bi bi-arrow-left"></i>
+                                        Cancelar
+                                    </a>
+                                </div>
+                                
+                                <div class="btn-group">
+                                    <button type="button" 
+                                            class="btn btn-outline-primary"
+                                            onclick="salvarRascunho()">
+                                        <i class="bi bi-file-text"></i>
+                                        Salvar como Rascunho
+                                    </button>
+                                    
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-{% if editando %}pencil{% else %}plus{% endif %}-circle"></i>
+                                        {% if editando %}Atualizar{% else %}Criar{% endif %} Post
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-lightbulb"></i>
+                    Dicas de Formatação
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li><strong>Parágrafos:</strong> Use quebras de linha duplas</li>
+                            <li><strong>Títulos:</strong> Use # para títulos HTML</li>
+                            <li><strong>Links:</strong> Cole URLs diretamente</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <ul class="list-unstyled">
+                            <li><strong>Resumo:</strong> Aparece na listagem de posts</li>
+                            <li><strong>Tags:</strong> Ajudam na organização</li>
+                            <li><strong>Rascunho:</strong> Não fica visível publicamente</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascript %}
+<script>
+// Contador de caracteres para resumo
+document.getElementById('resumo').addEventListener('input', function(e) {
+    const maxLength = 500;
+    const currentLength = e.target.value.length;
+    const remaining = maxLength - currentLength;
+    
+    // Criar ou atualizar contador se não existir
+    let counter = document.getElementById('resumo-counter');
+    if (!counter) {
+        counter = document.createElement('div');
+        counter.id = 'resumo-counter';
+        counter.className = 'form-text';
+        e.target.parentNode.appendChild(counter);
+    }
+    
+    counter.textContent = `${currentLength}/${maxLength} caracteres`;
+    counter.className = remaining < 50 ? 'form-text text-warning' : 'form-text';
+});
+
+// Função para salvar como rascunho
+function salvarRascunho() {
+    // Desmarcar checkbox de publicado
+    document.getElementById('publicado').checked = false;
+    
+    // Submeter formulário
+    document.querySelector('form').submit();
+}
+
+// Preview do slug baseado no título
+document.getElementById('titulo').addEventListener('input', function(e) {
+    const titulo = e.target.value;
+    const slug = titulo
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-')
+        .trim();
+    
+    // Criar ou atualizar preview do slug
+    let slugPreview = document.getElementById('slug-preview');
+    if (!slugPreview && slug) {
+        slugPreview = document.createElement('div');
+        slugPreview.id = 'slug-preview';
+        slugPreview.className = 'form-text';
+        e.target.parentNode.appendChild(slugPreview);
+    }
+    
+    if (slugPreview) {
+        if (slug) {
+            slugPreview.innerHTML = `<strong>URL:</strong> /posts/${slug}`;
+        } else {
+            slugPreview.remove();
+        }
+    }
+});
+
+// Validação do formulário
+document.querySelector('form').addEventListener('submit', function(e) {
+    const titulo = document.getElementById('titulo').value.trim();
+    const conteudo = document.getElementById('conteudo').value.trim();
+    const autorId = document.getElementById('autorId').value;
+    const categoriaId = document.getElementById('categoriaId').value;
+    
+    if (!titulo || !conteudo || !autorId || !categoriaId) {
+        e.preventDefault();
+        alert('Por favor, preencha todos os campos obrigatórios.');
+        return false;
+    }
+});
+
+// Auto-resize do textarea de conteúdo
+document.getElementById('conteudo').addEventListener('input', function(e) {
+    e.target.style.height = 'auto';
+    e.target.style.height = (e.target.scrollHeight) + 'px';
+});
+</script>
+{% endblock %}

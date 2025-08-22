@@ -1,0 +1,119 @@
+
+
+{% extends "layouts/base.twig" %}
+
+{% block titulo %}Página não encontrada - Blog MVC{% endblock %}
+
+{% block conteudo %}
+<div class="text-center py-5">
+    <div class="display-1 text-muted mb-4">
+        <i class="bi bi-exclamation-triangle"></i>
+    </div>
+    
+    <h1 class="mb-3">404 - Página não encontrada</h1>
+    
+    <p class="lead text-muted mb-4">{{ mensagem | default('A página que você procura não existe.') }}</p>
+    
+    <p class="text-muted">
+        A página pode ter sido movida, excluída ou você digitou o endereço incorreto.
+    </p>
+    
+    <div class="mt-4">
+        <a href="/" class="btn btn-primary me-2">
+            <i class="bi bi-house"></i>
+            Voltar ao Início
+        </a>
+        <button onclick="history.back()" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Página Anterior
+        </button>
+    </div>
+    
+    
+    <div class="mt-5">
+        <h5>Ou faça uma busca:</h5>
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <form method="GET" action="/">
+                    <div class="input-group">
+                        <input type="text" 
+                               class="form-control" 
+                               name="busca" 
+                               placeholder="Digite sua busca...">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search"></i>
+                            Buscar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    
+    <div class="mt-5">
+        <h5>Páginas populares:</h5>
+        <div class="row justify-content-center mt-3">
+            <div class="col-md-8">
+                <div class="list-group">
+                    <a href="/posts" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <div>
+                                <i class="bi bi-file-text me-2"></i>
+                                <strong>Todos os Posts</strong>
+                            </div>
+                            <small>Ver lista completa</small>
+                        </div>
+                        <p class="mb-1">Explore todos os artigos publicados no blog</p>
+                    </a>
+                    <a href="/categorias" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <div>
+                                <i class="bi bi-tags me-2"></i>
+                                <strong>Categorias</strong>
+                            </div>
+                            <small>Explorar temas</small>
+                        </div>
+                        <p class="mb-1">Encontre posts organizados por categoria</p>
+                    </a>
+                    <a href="/tags" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <div>
+                                <i class="bi bi-tags"></i>
+                                <strong>Tags</strong>
+                            </div>
+                            <small>Por palavras-chave</small>
+                        </div>
+                        <p class="mb-1">Navegue por tags e palavras-chave</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.display-1 {
+    font-size: 8rem;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+@media (max-width: 768px) {
+    .display-1 {
+        font-size: 4rem;
+    }
+}
+</style>
+{% endblock %}

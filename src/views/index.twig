@@ -1,0 +1,286 @@
+{% extends "layouts/base.twig" %}
+
+{% block breadcrumb %}
+<div class="bg-light py-2">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item active">Início</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block conteudo %}
+<div class="row">
+    
+    <div class="col-lg-3 mb-4">
+        <div class="text-center mt-3">
+            <small class="text-muted">
+                Mostrando {{ posts | length }} de {{ paginacao.total }} posts
+                {% if paginacao.totalPaginas > 1 %}
+                (página {{ paginacao.paginaAtual }} de {{ paginacao.totalPaginas }})
+                {% endif %}
+            </small>
+        </div>
+
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-funnel"></i>
+                    Filtros
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="GET" action="/">
+                    
+                    <div class="mb-3">
+                        <label for="busca" class="form-label">Buscar</label>
+                        <input 
+                            type="text" 
+                            class="form-control" 
+                            id="busca" 
+                            name="busca" 
+                            value="{{ filtros.busca | default('') }}"
+                            placeholder="Digite sua busca..."
+                        >
+                    </div>
+
+                    
+                    <div class="mb-3">
+                        <label for="categoria" class="form-label">Categoria</label>
+                        <select class="form-select" id="categoria" name="categoria">
+                            <option value="">Todas as categorias</option>
+                            {% for categoria in categorias %}
+                            <option value="{{ categoria.id }}" 
+                                {% if filtros.categoriaId == categoria.id %}selected{% endif %}>
+                                {{ categoria.nome }} ({{ categoria.totalPosts }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    
+                    <div class="mb-3">
+                        <label for="tag" class="form-label">Tag</label>
+                        <select class="form-select" id="tag" name="tag">
+                            <option value="">Todas as tags</option>
+                            {% for tag in tags %}
+                            <option value="{{ tag.id }}" 
+                                {% if filtros.tagId == tag.id %}selected{% endif %}>
+                                {{ tag.nome }} ({{ tag.totalPosts }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-search"></i>
+                            Filtrar
+                        </button>
+                        {% if temFiltros %}
+                        <a href="/" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i>
+                            Limpar
+                        </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        
+        {% if categorias %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-tags"></i>
+                    Categorias
+                </h6>
+            </div>
+            <div class="card-body">
+                {% for categoria in categorias | slice(0, 8) %}
+                <a href="/categorias/{{ categoria.slug }}" class="d-block text-decoration-none py-1">
+                    {{ categoria.nome }}
+                    <span class="badge bg-secondary float-end">{{ categoria.totalPosts }}</span>
+                </a>
+                {% endfor %}
+                {% if categorias | length > 8 %}
+                <a href="/categorias" class="btn btn-sm btn-outline-primary mt-2">
+                    Ver todas as categorias
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        
+        {% if tags %}
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-tag"></i>
+                    Tags Populares
+                </h6>
+            </div>
+            <div class="card-body">
+                {% for tag in tags | slice(0, 12) %}
+                <a href="/tags/{{ tag.slug }}" 
+                   class="tag me-1 mb-1" 
+                   style="background-color: {{ tag.cor }}">
+                    {{ tag.nome }}
+                </a>
+                {% endfor %}
+                {% if tags | length > 12 %}
+                <div class="mt-2">
+                    <a href="/tags" class="btn btn-sm btn-outline-primary">
+                        Ver todas as tags
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    
+    <div class="col-lg-9">
+        
+        {% if temFiltros %}
+        <div class="alert alert-info d-flex align-items-center mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            <div class="flex-grow-1">
+                <strong>Filtros ativos:</strong>
+                {% if filtros.busca %}
+                    Busca: "{{ filtros.busca }}"
+                {% endif %}
+                {% if filtros.categoriaSelecionada %}
+                    Categoria: {{ filtros.categoriaSelecionada.nome }}
+                {% endif %}
+                {% if filtros.tagSelecionada %}
+                    Tag: {{ filtros.tagSelecionada.nome }}
+                {% endif %}
+            </div>
+            <a href="/" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-x"></i>
+                Limpar
+            </a>
+        </div>
+        {% endif %}
+
+        
+        {% if semResultados %}
+        <div class="text-center py-5">
+            <i class="bi bi-search display-1 text-muted"></i>
+            <h3 class="mt-3">Nenhum post encontrado</h3>
+            <p class="text-muted">
+                {% if temFiltros %}
+                    Tente ajustar os filtros ou faça uma nova busca.
+                {% else %}
+                    Ainda não há posts publicados.
+                {% endif %}
+            </p>
+            {% if temFiltros %}
+            <a href="/" class="btn btn-primary">
+                <i class="bi bi-house"></i>
+                Ver todos os posts
+            </a>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="row">
+            {% for post in posts %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-3">
+                            <h5 class="card-title">
+                                <a href="/posts/{{ post.slug }}" class="text-decoration-none">
+                                    {{ post.titulo }}
+                                </a>
+                            </h5>
+                            
+                            <div class="post-meta mb-2">
+                                <small>
+                                    <i class="bi bi-person"></i>
+                                    {{ post.autor.nome }}
+                                    •
+                                    <i class="bi bi-calendar"></i>
+                                    {{ post.criadoEmFormatado }}
+                                    •
+                                    <i class="bi bi-tag"></i>
+                                    <a href="/categorias/{{ post.categoria.slug }}" 
+                                       class="text-decoration-none">
+                                        {{ post.categoria.nome }}
+                                    </a>
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <p class="card-text flex-grow-1">
+                            {{ post.resumoTruncado | raw }}
+                        </p>
+                        
+                        {% if post.tags %}
+                        <div class="mb-3">
+                            {% for tag in post.tags | slice(0, 3) %}
+                            <a href="/tags/{{ tag.slug }}" 
+                               class="tag" 
+                               style="background-color: {{ tag.cor }}">
+                                {{ tag.nome }}
+                            </a>
+                            {% endfor %}
+                            {% if post.tags | length > 3 %}
+                            <span class="badge bg-light text-dark">+{{ post.tags | length - 3 }}</span>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        
+                        <a href="/posts/{{ post.slug }}" class="btn btn-primary">
+                            <i class="bi bi-eye"></i>
+                            Ler mais
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        
+        {% if paginacao.totalPaginas > 1 %}
+        <nav aria-label="Paginação dos posts">
+            <ul class="pagination justify-content-center">
+                {% if paginacao.temPaginaAnterior %}
+                <li class="page-item">
+                    <a class="page-link" href="?pagina={{ paginacao.paginaAnterior }}{% if filtros.busca %}&busca={{ filtros.busca }}{% endif %}{% if filtros.categoriaId %}&categoria={{ filtros.categoriaId }}{% endif %}{% if filtros.tagId %}&tag={{ filtros.tagId }}{% endif %}">
+                        <i class="bi bi-chevron-left"></i>
+                        Anterior
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for pagina in range(max(1, paginacao.paginaAtual - 2), min(paginacao.totalPaginas, paginacao.paginaAtual + 2)) %}
+                <li class="page-item {% if pagina == paginacao.paginaAtual %}active{% endif %}">
+                    <a class="page-link" href="?pagina={{ pagina }}{% if filtros.busca %}&busca={{ filtros.busca }}{% endif %}{% if filtros.categoriaId %}&categoria={{ filtros.categoriaId }}{% endif %}{% if filtros.tagId %}&tag={{ filtros.tagId }}{% endif %}">
+                        {{ pagina }}
+                    </a>
+                </li>
+                {% endfor %}
+                
+                {% if paginacao.temProximaPagina %}
+                <li class="page-item">
+                    <a class="page-link" href="?pagina={{ paginacao.proximaPagina }}{% if filtros.busca %}&busca={{ filtros.busca }}{% endif %}{% if filtros.categoriaId %}&categoria={{ filtros.categoriaId }}{% endif %}{% if filtros.tagId %}&tag={{ filtros.tagId }}{% endif %}">
+                        Próxima
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

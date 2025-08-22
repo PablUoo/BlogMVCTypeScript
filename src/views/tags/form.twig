@@ -1,0 +1,138 @@
+
+
+{% extends "layouts/base.twig" %}
+
+{% block titulo %}{{ titulo }} - Tags{% endblock %}
+
+{% block breadcrumb %}
+<div class="bg-light py-2">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Início</a></li>
+                <li class="breadcrumb-item"><a href="/tags">Tags</a></li>
+                <li class="breadcrumb-item active">{{ editando | default(false) ? 'Editar' : 'Criar' }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block conteudo %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0">
+                    <i class="bi bi-tag"></i>
+                    {{ titulo }}
+                </h4>
+            </div>
+            <div class="card-body">
+                {% if erros %}
+                <div class="alert alert-danger">
+                    <h6><i class="bi bi-exclamation-triangle"></i> Corrija os seguintes erros:</h6>
+                    <ul class="mb-0">
+                        {% for erro in erros %}
+                        <li>{{ erro }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="POST" id="formTag">
+                    <div class="mb-3">
+                        <label for="nome" class="form-label">
+                            Nome da Tag <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="nome" 
+                               name="nome" 
+                               value="{{ tag.nome | default('') }}" 
+                               required 
+                               maxlength="50"
+                               placeholder="Digite o nome da tag">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="cor" class="form-label">Cor da Tag</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <input type="color" 
+                                       class="form-control form-control-color" 
+                                       id="cor" 
+                                       name="cor" 
+                                       value="{{ tag.cor | default('#007bff') }}"
+                                       title="Escolha uma cor para a tag">
+                            </div>
+                            <div class="col-md-6 d-flex align-items-center">
+                                <span id="previewTag" class="tag" style="background-color: {{ tag.cor | default('#007bff') }}">
+                                    {{ tag.nome | default('Preview') }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="form-text">
+                            Cores sugeridas: 
+                            <button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="definirCor('#007bff')">#007bff</button>
+                            <button type="button" class="btn btn-sm btn-outline-success me-1" onclick="definirCor('#28a745')">#28a745</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger me-1" onclick="definirCor('#dc3545')">#dc3545</button>
+                            <button type="button" class="btn btn-sm btn-outline-warning me-1" onclick="definirCor('#ffc107')">#ffc107</button>
+                            <button type="button" class="btn btn-sm btn-outline-info me-1" onclick="definirCor('#17a2b8')">#17a2b8</button>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="/tags" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i>
+                            Cancelar
+                        </a>
+                        
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i>
+                            {{ editando | default(false) ? 'Atualizar' : 'Criar' }} Tag
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="bi bi-lightbulb"></i>
+                    Dicas para Tags
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li><i class="bi bi-check text-success"></i> Use nomes curtos e descritivos</li>
+                    <li><i class="bi bi-check text-success"></i> Evite espaços e caracteres especiais</li>
+                    <li><i class="bi bi-check text-success"></i> Escolha cores que contrastem bem com o fundo branco</li>
+                    <li><i class="bi bi-check text-success"></i> Tags similares devem ter cores relacionadas</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Atualizar preview da tag em tempo real
+document.getElementById('nome').addEventListener('input', function(e) {
+    const preview = document.getElementById('previewTag');
+    preview.textContent = e.target.value || 'Preview';
+});
+
+document.getElementById('cor').addEventListener('input', function(e) {
+    const preview = document.getElementById('previewTag');
+    preview.style.backgroundColor = e.target.value;
+});
+
+// Função para definir cores predefinidas
+function definirCor(cor) {
+    document.getElementById('cor').value = cor;
+    document.getElementById('previewTag').style.backgroundColor = cor;
+}
+</script>
+{% endblock %}

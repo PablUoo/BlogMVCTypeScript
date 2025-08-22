@@ -1,0 +1,81 @@
+
+{% extends "layouts/base.twig" %}
+
+{% block titulo %}{{ titulo | default('Erro') }} - Blog MVC{% endblock %}
+
+{% block conteudo %}
+<div class="text-center py-5">
+    <div class="display-1 text-muted mb-4">
+        {% if status == 404 %}
+            <i class="bi bi-exclamation-triangle"></i>
+        {% else %}
+            <i class="bi bi-x-circle"></i>
+        {% endif %}
+    </div>
+    
+    <h1 class="mb-3">
+        {% if status == 404 %}
+            Página não encontrada
+        {% elseif status == 500 %}
+            Erro interno do servidor
+        {% else %}
+            Ops! Algo deu errado
+        {% endif %}
+    </h1>
+    
+    <p class="lead text-muted mb-4">{{ mensagem | default('Ocorreu um erro inesperado.') }}</p>
+    
+    {% if status == 404 %}
+    <p class="text-muted">
+        A página que você procura pode ter sido movida, excluída ou você digitou o endereço incorreto.
+    </p>
+    {% endif %}
+    
+    <div class="mt-4">
+        <a href="/" class="btn btn-primary me-2">
+            <i class="bi bi-house"></i>
+            Voltar ao Início
+        </a>
+        <button onclick="history.back()" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Página Anterior
+        </button>
+    </div>
+    
+    {% if status == 404 %}
+    <div class="mt-5">
+        <h5>Você pode estar procurando por:</h5>
+        <div class="row justify-content-center mt-3">
+            <div class="col-md-8">
+                <div class="list-group">
+                    <a href="/posts" class="list-group-item list-group-item-action">
+                        <i class="bi bi-file-text me-2"></i>
+                        Ver todos os posts
+                    </a>
+                    <a href="/categorias" class="list-group-item list-group-item-action">
+                        <i class="bi bi-star me-2"></i>
+                        Explorar categorias
+                    </a>
+                    <a href="/tags" class="list-group-item list-group-item-action">
+                        <i class="bi bi-tags me-2"></i>
+                        Ver todas as tags
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.display-1 {
+    font-size: 8rem;
+}
+
+@media (max-width: 768px) {
+    .display-1 {
+        font-size: 4rem;
+    }
+}
+</style>
+{% endblock %}

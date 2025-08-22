@@ -1,0 +1,286 @@
+{% extends "layouts/base.twig" %}
+
+{% block titulo %}{{ post.titulo }} - Blog MVC{% endblock %}
+{% block metaDescricao %}{{ metaDescricao }}{% endblock %}
+{% block metaAutor %}{{ metaAutor }}{% endblock %}
+
+{% block breadcrumb %}
+<div class="bg-light py-2">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Início</a></li>
+                <li class="breadcrumb-item"><a href="/posts">Posts</a></li>
+                <li class="breadcrumb-item active">#{{ post.titulo | truncate(50) }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+{% endblock %}
+
+{% block conteudo %}
+<div class="row">
+    
+    <div class="col-lg-8 mb-4">
+        <article class="card">
+            <div class="card-body">
+                
+                <header class="mb-4">
+                    <h1 class="display-5 mb-3">{{ post.titulo }}</h1>
+                    
+                    <div class="post-meta mb-3">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex align-items-center text-muted">
+                                    <i class="bi bi-person-circle me-2"></i>
+                                    <strong class="me-3">{{ post.autor.nome }}</strong>
+                                    
+                                    <i class="bi bi-calendar me-2"></i>
+                                    <span class="me-3">{{ post.criadoEmFormatado }}</span>
+                                    
+                                    <i class="bi bi-tag me-2"></i>
+                                    <a href="/categorias/{{ post.categoria.slug }}" 
+                                       class="text-decoration-none">
+                                        {{ post.categoria.nome }}
+                                    </a>
+                                </div>
+                                
+                                {% if post.atualizadoEm != post.criadoEm %}
+                                <small class="text-muted d-block mt-1">
+                                    <i class="bi bi-pencil"></i>
+                                    Atualizado em {{ post.atualizadoEmFormatado }}
+                                </small>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 text-md-end">
+                                <div class="btn-group" role="group">
+                                    <a href="/posts/{{ post.slug }}/editar" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-pencil"></i>
+                                        Editar
+                                    </a>
+                                    <button type="button" 
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#modalExcluir">
+                                        <i class="bi bi-trash"></i>
+                                        Excluir
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    
+                    {% if post.tags %}
+                    <div class="mb-3">
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for tag in post.tags %}
+                            <a href="/tags/{{ tag.slug }}" 
+                               class="tag" 
+                               style="background-color: {{ tag.cor }}">
+                                <i class="bi bi-tag"></i>{{ tag.nome }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </header>
+                
+                
+                {% if post.resumo %}
+                <div class="alert alert-light border-start border-4 border-primary">
+                    <strong>Resumo:</strong> {{ post.resumo }}
+                </div>
+                {% endif %}
+                
+                
+                <div class="post-content">
+                    {{ post.conteudoFormatado | raw }}
+                </div>
+            </div>
+        </article>
+        
+        
+        <div class="row mt-4">
+            <div class="col-md-6">
+                
+            </div>
+            <div class="col-md-6">
+                
+            </div>
+        </div>
+    </div>
+    
+    
+    <div class="col-lg-4">
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-person"></i>
+                    Sobre o Autor
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-start">
+                    {% if post.autor.avatar %}
+                    <img src="{{ post.autor.avatar }}" 
+                         alt="{{ post.autor.nome }}" 
+                         class="rounded-circle me-3"
+                         style="width: 64px; height: 64px; object-fit: cover;">
+                    {% else %}
+                    <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-3"
+                         style="width: 64px; height: 64px;">
+                        <i class="bi bi-person text-white fs-3"></i>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">{{ post.autor.nome }}</h6>
+                        {% if post.autor.bio %}
+                        <p class="text-muted small mb-0">{{ post.autor.bio }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-tag"></i>
+                    Categoria
+                </h5>
+            </div>
+            <div class="card-body">
+                <a href="/categorias/{{ post.categoria.slug }}" 
+                   class="btn btn-outline-primary w-100">
+                    {{ post.categoria.nome }}
+                </a>
+                {% if post.categoria.descricao %}
+                <p class="text-muted mt-2 mb-0 small">
+                    {{ post.categoria.descricao }}
+                </p>
+                {% endif %}
+            </div>
+        </div>
+        
+        
+        {% if temPostsRelacionados %}
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-collection"></i>
+                    Posts Relacionados
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for postRelacionado in postsRelacionados %}
+                <div class="border-bottom pb-3 mb-3 last:border-0 last:pb-0 last:mb-0">
+                    <h6 class="mb-1">
+                        <a href="/posts/{{ postRelacionado.slug }}" 
+                           class="text-decoration-none">
+                            {{ postRelacionado.titulo }}
+                        </a>
+                    </h6>
+                    <small class="text-muted d-block mb-2">
+                        <i class="bi bi-calendar"></i>
+                        {{ postRelacionado.criadoEmFormatado }}
+                    </small>
+                    <p class="text-muted small mb-0">
+                        {{ postRelacionado.resumoTruncado }}
+                    </p>
+                </div>
+                {% endfor %}
+                
+                <div class="text-center mt-3">
+                    <a href="/categorias/{{ post.categoria.slug }}" 
+                       class="btn btn-sm btn-outline-primary">
+                        Ver mais posts desta categoria
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+
+<div class="modal fade" id="modalExcluir" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-exclamation-triangle text-warning"></i>
+                    Confirmar Exclusão
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Tem certeza de que deseja excluir o post <strong>"{{ post.titulo }}"</strong>?</p>
+                <p class="text-muted">Esta ação não pode ser desfeita.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <form method="POST" action="/posts/{{ post.id }}/excluir" class="d-inline">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i>
+                        Excluir Post
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block css %}
+<style>
+    .post-content {
+        line-height: 1.8;
+        font-size: 1.1rem;
+    }
+    
+    .post-content h1,
+    .post-content h2,
+    .post-content h3,
+    .post-content h4,
+    .post-content h5,
+    .post-content h6 {
+        margin-top: 2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .post-content p {
+        margin-bottom: 1.5rem;
+    }
+    
+    .post-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 1rem 0;
+    }
+    
+    .post-content blockquote {
+        border-left: 4px solid var(--secondary-color);
+        padding-left: 1rem;
+        margin-left: 0;
+        font-style: italic;
+        color: #6c757d;
+    }
+    
+    .post-meta .text-muted a {
+        color: inherit !important;
+    }
+    
+    .post-meta .text-muted a:hover {
+        color: var(--secondary-color) !important;
+    }
+</style>
+{% endblock %}
